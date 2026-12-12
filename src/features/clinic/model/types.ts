@@ -99,6 +99,7 @@ export interface ClinicSettings {
   slotDuration: number;
 }
 export interface MedicalRecord {
+  revision?: number;
   patientId: string;
   teeth: Record<string, ToothStatus>;
   anamnesis: Anamnesis;

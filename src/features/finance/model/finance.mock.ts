@@ -97,6 +97,14 @@ export function validatePaidTreatments(db: Database, next: MedicalRecord): void 
   }
 }
 export function receivePayment(db: Database, input: PaymentInput, actor?: User): Receipt {
+  if (
+    actor &&
+    input.discountCents > 0 &&
+    (actor.role !== 'admin' ||
+      input.authorizedBy !== actor.id ||
+      (input.authorizationReason?.trim().length ?? 0) < 5)
+  )
+    throw new Error('Desconto exige autorização do administrador autenticado e justificativa.');
   const finance = financeOf(db);
   const shift = openShift(db, input.shiftId);
   const item = pendingReceivables(db).find((r) => r.treatmentId === input.treatmentId);

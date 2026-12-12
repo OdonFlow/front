@@ -175,3 +175,21 @@ test('API retorna erro para recursos ausentes e respeita cancelamento do Axios',
   controller.abort();
   await assert.rejects(request, (error) => axios.isCancel(error));
 });
+
+test('prontuário rejeita formulário baseado em revisão antiga sem sobrescrever a anamnese', async () => {
+  const original = (await http.get<MedicalRecord>('/records/p12')).data;
+  const first = await http.put<MedicalRecord>('/records/p12', {
+    ...original,
+    anamnesis: { ...original.anamnesis, complaint: 'Primeiro formulário' },
+  });
+  await assert.rejects(
+    http.put('/records/p12', {
+      ...original,
+      anamnesis: { ...original.anamnesis, complaint: 'Formulário obsoleto' },
+    }),
+    /prontuário foi atualizado/,
+  );
+  const saved = (await http.get<MedicalRecord>('/records/p12')).data;
+  assert.equal(saved.revision, first.data.revision);
+  assert.equal(saved.anamnesis.complaint, 'Primeiro formulário');
+});

@@ -4,6 +4,7 @@ import { useRouter } from '@tanstack/react-router';
 import { accessApi } from '../model/access.api';
 import { mailboxOptions, sessionOptions } from '../model/access.queries';
 import { can, homePath, pathPermission, validatePassword } from '../model/access.rules';
+import { mockApiEnabled } from '../../../shared/lib/http/environment';
 export function useAuthViewModel(
   mode: 'login' | 'recovery' | 'reset',
   token = '',
@@ -62,7 +63,7 @@ export function useAuthViewModel(
 export function useMailboxViewModel() {
   const query = useQuery({
     ...mailboxOptions,
-    enabled: import.meta.env.VITE_USE_MOCK_API !== 'false',
+    enabled: mockApiEnabled,
   });
   const [now, setNow] = useState(() => Date.now());
   return {

@@ -4,6 +4,7 @@ import { loginRoute, resetRoute } from '../../../app/router/router';
 import { Icon } from '../../../shared/components/Icon';
 import { Feedback, Field, QueryState } from '../../../shared/components/ui';
 import { useAuthViewModel, useMailboxViewModel } from '../viewmodel/useAuthViewModel';
+import { mockApiEnabled } from '../../../shared/lib/http/environment';
 import { ClinicBrand } from '../../branding/view/ClinicBrand';
 
 function AuthCard({
@@ -89,7 +90,7 @@ export function LoginPage() {
           {vm.pending ? 'Entrando…' : 'Entrar no OdontoFlow'}
         </button>
       </form>
-      {import.meta.env.VITE_USE_MOCK_API !== 'false' && (
+      {mockApiEnabled && (
         <details className="auth-demo">
           <summary>Acessos de demonstração</summary>
           <p>
@@ -137,7 +138,7 @@ export function RecoveryPage() {
         <Link to="/login" search={{ redirect: '', reason: '' }}>
           ← Voltar para o login
         </Link>
-        {import.meta.env.VITE_USE_MOCK_API !== 'false' && (
+        {mockApiEnabled && (
           <Link to="/emails-demo">Ver e-mails demonstrativos</Link>
         )}
       </div>
@@ -198,7 +199,7 @@ export function ResetPage() {
 }
 export function MailboxPage() {
   const vm = useMailboxViewModel();
-  if (import.meta.env.VITE_USE_MOCK_API === 'false')
+  if (!mockApiEnabled)
     return (
       <AuthCard
         title="Recurso indisponível"

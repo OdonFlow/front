@@ -359,6 +359,11 @@ export const mockAdapter: AxiosAdapter = async (config) => {
     else {
       try {
         const next = { ...(body as MedicalRecord), patientId: db.records[index].patientId };
+        if (next.revision !== undefined && next.revision !== (db.records[index].revision ?? 0))
+          throw new Error(
+            'O prontuário foi atualizado. Recarregue os dados e revise sua alteração.',
+          );
+        next.revision = (db.records[index].revision ?? 0) + 1;
         if (session) {
           const previous = db.records[index];
           if (!can(session, 'management.view'))

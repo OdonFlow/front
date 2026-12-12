@@ -20,6 +20,8 @@ export interface Receivable {
   unitPriceCents?: number;
 }
 export interface PaymentInput {
+  authorizationReason?: string;
+  authorizedBy?: string;
   treatmentId: string;
   shiftId: string;
   method: PaymentMethod;

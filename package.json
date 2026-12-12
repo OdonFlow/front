@@ -12,7 +12,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "format": "prettier --write src tests scripts *.json *.ts *.js README.md",
     "format:check": "prettier --check src tests scripts *.json *.ts *.js README.md",
-    "test:browser": "node scripts/check-browser.mjs"
+    "test:browser": "node scripts/check-browser.mjs",
+    "test:browser:mock": "node scripts/check-browser.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.3",

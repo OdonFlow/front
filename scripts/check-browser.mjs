@@ -695,7 +695,13 @@ try {
   );
   await waitFor(`!!document.querySelector('.checkout-layout')`);
   await evaluate(`document.querySelector('[name="courtesy"]').click()`);
-  await setInput('[name="authorizedBy"]', 'u1');
+  assert.equal(
+    await evaluate(
+      `Array.from(document.querySelector('[name="authorizedBy"]').options).some(o=>o.value==='u1')`,
+    ),
+    false,
+  );
+  await setInput('[name="authorizedBy"]', 'admin-demo');
   await setInput(
     '[name="authorizationReason"]',
     'Avaliação inicial gratuita autorizada pela clínica',
@@ -756,7 +762,7 @@ try {
   );
   await screenshot('comanda-servicos-desktop.png');
   await setInput('[name="discount"]', '40.00');
-  await setInput('[name="authorizedBy"]', 'u1');
+  await setInput('[name="authorizedBy"]', 'admin-demo');
   await setInput('[name="authorizationReason"]', 'Desconto autorizado para o convênio do paciente');
   await evaluate(`document.querySelector('input[name="method"][value="pix"]').click()`);
   await clickText('Dividir pagamento em outra forma');

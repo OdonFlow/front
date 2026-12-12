@@ -87,6 +87,40 @@ function setup() {
   };
   return { db, finance, shift: finance.shifts[0], input };
 }
+
+test('exceção com ator autenticado exige administrador e seu próprio ID, sem aprovar por seleção de terceiro', () => {
+  const { db, input } = setup();
+  const actor = {
+    id: 'admin-self',
+    name: 'Admin Teste',
+    email: 'admin@example.test',
+    role: 'admin' as const,
+    specialty: 'Gestão',
+    cro: '',
+  };
+  db.users.push(actor);
+  input.discountCents = 1000;
+  input.payments = [
+    {
+      method: 'cash',
+      amountCents: 39000,
+      tenderedCents: 39000,
+      installments: 1,
+      proof: '',
+      destination: 'Gaveta do caixa',
+      pixVerified: false,
+    },
+  ];
+  input.authorizationReason = 'Desconto justificado';
+  input.authorizedBy = 'u1';
+  assert.throws(() => settleCheckout(db, input, actor), /autorização/);
+  const reception = db.users.find((user) => user.role === 'receptionist');
+  assert.ok(reception);
+  input.authorizedBy = actor.id;
+  assert.throws(() => settleCheckout(db, input, reception), /autorização/);
+  const receipt = settleCheckout(db, input, actor);
+  assert.equal(receipt.authorizedBy, actor.id);
+});
 test('catálogo valida parâmetros, evita nomes duplicados e permite edição e inativação', () => {
   const { db } = setup();
   const service = createServices()[0];

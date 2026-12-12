@@ -2,6 +2,8 @@
 
 Frontend de gestão de clínica odontológica, implementado a partir de `docs/odontoflow_wireframes.html` e da identidade visual de `docs/paleta_clinico_moderno.md`.
 
+Para implementar o backend, consulte o [guia de contexto e contratos da API](docs/contexto_e_contratos_api.md), com páginas, ações, objetos, endpoints, permissões e regras de negócio consumidos pelo frontend.
+
 ## Executar
 
 Requer Node.js 22.12+ (ou 24+) e npm.
@@ -62,16 +64,21 @@ O Model centraliza contratos e acesso à API. Hooks `use<Feature>ViewModel` coor
 
 ## Dados simulados e API real
 
-Por padrão, Axios usa um adaptador local com latência simulada. Usuários são buscados por `GET /users` via TanStack Query, assim como os demais recursos. Não é necessário iniciar um servidor de backend. Os dados iniciais são fictícios; a agenda inicial usa o dia em que a base é criada.
+Por padrão, Axios usa a API real em `/api`, com cookies de sessão. Inicie o backend e provisione o hostname usado no navegador. O proxy de desenvolvimento/preview usa `API_PROXY_TARGET=http://127.0.0.1:3000` e preserva o Host da clínica. Em produção, o proxy HTTPS deve servir frontend e `/api` na mesma origem.
 
-As alterações ficam no `localStorage`, na chave `odontoflow-demo-v1`. Apague essa chave nas ferramentas do navegador para reiniciar a demonstração. Quando o armazenamento estiver indisponível, os dados duram apenas enquanto a aplicação estiver aberta. Nenhum cadastro é enviado a um serviço externo no modo simulado.
+A demonstração é opcional em desenvolvimento: configure `VITE_USE_MOCK_API=true` e reinicie o Vite. Somente nesse modo existem dados fictícios no `localStorage` (`odontoflow-demo-v1`), credenciais de exemplo e a caixa `/emails-demo`. O build de produção rejeita essa configuração e elimina a importação do simulador. A API real não usa os dados locais como banco nem exige limpar a demonstração para autenticar.
 
 Para integrar o backend, copie `.env.example` para `.env.local` e configure:
 
 ```dotenv
 VITE_USE_MOCK_API=false
-VITE_API_BASE_URL=https://sua-api.exemplo.com
+VITE_API_BASE_URL=/api
+API_PROXY_TARGET=http://127.0.0.1:3000
 ```
+
+Após editar variáveis `VITE_`, recompilar/reiniciar. Elas são públicas e nunca devem conter segredos. Login e troca/expiração de sessão cancelam consultas e removem dados do usuário/clínica/permissões anteriores. Não há seletor de tenant; uma futura troca deve passar pela mesma fronteira de sessão.
+
+A rotina automática de navegador real do backend foi removida em 27/11/2026. O comando `npm run test:browser` deste frontend mantém o smoke de demonstração e exige Vite com `VITE_USE_MOCK_API=true`. A API real continua sendo o padrão para uso manual. O primeiro administrador é criado pelo [seed do backend](../back/docs/seed.md); a entrega de e-mails está desativada.
 
 O backend deve aceitar os contratos em `src/features/clinic/model/types.ts`:
 

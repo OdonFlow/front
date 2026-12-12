@@ -8,6 +8,7 @@ import { servicesOptions } from '../../services/model/services.queries';
 import { toCents, methodKeys, isCents } from '../model/finance.rules';
 import { calculateCheckout } from '../model/checkout.rules';
 import { localDate } from '../../clinic/model/fixtures';
+import { useSession } from '../../access/viewmodel/useSessionViewModel';
 import { searchText } from '../../clinic/model/validation';
 import {
   checkoutReducer,
@@ -27,6 +28,7 @@ import type {
 } from '../model/types';
 
 export function useReceiptViewModel() {
+  const session = useSession();
   const search = receiptsRoute.useSearch();
   const navigate = receiptsRoute.useNavigate();
   const client = useQueryClient();
@@ -183,6 +185,14 @@ export function useReceiptViewModel() {
   const submit = () => {
     if (!patient || !activeShift) return;
     setValidationError(null);
+    if (needsAuthorization && session.data?.user.role !== 'admin') {
+      setValidationError(
+        new Error(
+          'Solicite ao administrador autenticado que conclua o desconto, ajuste ou cortesia.',
+        ),
+      );
+      return;
+    }
     if (!Number.isFinite(new Date(draft.paidAt).getTime())) {
       setValidationError(new Error('Informe uma data e hora válidas.'));
       return;
@@ -214,7 +224,10 @@ export function useReceiptViewModel() {
       discountCents: draft.courtesy ? 0 : toCents(draft.discount),
       courtesy: draft.courtesy,
       authorizationReason: draft.authorizationReason,
-      authorizedBy: draft.authorizedBy,
+      authorizedBy:
+        needsAuthorization && session.data?.user.role === 'admin'
+          ? session.data.user.id
+          : draft.authorizedBy,
       paidAt: new Date(draft.paidAt).toISOString(),
     };
     mutation.mutate(input);
@@ -225,7 +238,9 @@ export function useReceiptViewModel() {
     patientId,
     patients: patients.data ?? [],
     dentists,
-    users: users.data ?? [],
+    users: (users.data ?? []).filter(
+      (user) => user.role === 'admin' && user.id === session.data?.user.id,
+    ),
     services: services.data?.filter((s) => s.active) ?? [],
     appointment,
     appointments:

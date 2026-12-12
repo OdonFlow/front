@@ -208,7 +208,8 @@ export function settleCheckout(db: Database, input: CheckoutInput, actor?: User)
   if (gross - discount === 0) needsAuthorization = true;
   if (
     needsAuthorization &&
-    (!db.users.some((u) => u.id === input.authorizedBy) ||
+    ((actor && (actor.role !== 'admin' || input.authorizedBy !== actor.id)) ||
+      !db.users.some((u) => u.id === input.authorizedBy) ||
       input.authorizationReason.trim().length < 5)
   )
     throw new Error(

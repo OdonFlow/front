@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useBranding } from './useBranding';
 import { themeTokens } from '../model/branding.rules';
+import { mockApiEnabled } from '../../../shared/lib/http/environment';
 export function useBrandingRuntimeViewModel() {
   const query = useBranding();
   const client = useQueryClient();
@@ -54,6 +55,7 @@ export function useBrandingRuntimeViewModel() {
     };
   }, [config, query.clinicName]);
   useEffect(() => {
+    if (!mockApiEnabled) return;
     const update = (event: StorageEvent) => {
       if (event.key === 'odontoflow-demo-v1')
         void client.invalidateQueries({ queryKey: ['branding'] });

@@ -7,6 +7,7 @@ import { clinicApi } from '../../clinic/model/clinic.api';
 import { localDate } from '../../clinic/model/fixtures';
 import type { MedicalRecord, ToothStatus } from '../../clinic/model/types';
 import { servicesOptions } from '../../services/model/services.queries';
+import { HttpError } from '../../../shared/lib/http/client';
 
 export function useRecordsViewModel() {
   const session = useSession();
@@ -27,10 +28,16 @@ export function useRecordsViewModel() {
   const record = useQuery(recordOptions(patientId));
   const [modal, setModal] = useState<'evolution' | 'treatment' | 'prescriptions' | null>(null);
   const [tooth, setTooth] = useState<number | null>(null);
+  const [toothRevision, setToothRevision] = useState<number | undefined>();
   const [success, setSuccess] = useState('');
   const [formError, setFormError] = useState<Error | null>(null);
+  const [anamnesisEpoch, setAnamnesisEpoch] = useState(0);
   const mutation = useMutation({
     mutationFn: clinicApi.saveRecord,
+    onError: async (error, input) => {
+      if (error instanceof HttpError && error.status === 409)
+        await client.invalidateQueries({ queryKey: recordOptions(input.patientId).queryKey });
+    },
     onSuccess: async (saved) => {
       client.setQueryData(recordOptions(saved.patientId).queryKey, saved);
       await Promise.all([
@@ -42,11 +49,11 @@ export function useRecordsViewModel() {
       setSuccess('Prontuário atualizado com sucesso.');
     },
   });
-  const save = (next: MedicalRecord) => {
+  const save = (next: MedicalRecord, onSaved?: () => void) => {
     if (!canEdit) return;
     setSuccess('');
     setFormError(null);
-    mutation.mutate(next);
+    mutation.mutate(next, { onSuccess: onSaved });
   };
   const dentists = users.data?.filter((u) => u.role === 'dentist') ?? [];
   const updateSearch = (next: Partial<typeof search>) => {
@@ -157,24 +164,37 @@ export function useRecordsViewModel() {
       if (!canEdit) return;
       mutation.reset();
       setTooth(number);
+      setToothRevision(record.data?.revision);
     },
     closeTooth: () => setTooth(null),
     saveTooth: (status: ToothStatus) => {
       if (record.data && tooth)
-        save({ ...record.data, teeth: { ...record.data.teeth, [tooth]: status } });
+        save({
+          ...record.data,
+          revision: toothRevision ?? record.data.revision,
+          teeth: { ...record.data.teeth, [tooth]: status },
+        });
     },
     saveAnamnesis: (form: FormData) => {
       if (record.data)
-        save({
-          ...record.data,
-          anamnesis: {
-            patientId,
-            complaint: String(form.get('complaint')).trim(),
-            medications: String(form.get('medications')).trim(),
-            previousSurgery: String(form.get('previousSurgery')).trim(),
-            notes: String(form.get('notes')).trim(),
+        save(
+          {
+            ...record.data,
+            revision: Number(form.get('revision')),
+            anamnesis: {
+              patientId,
+              complaint: String(form.get('complaint')).trim(),
+              medications: String(form.get('medications')).trim(),
+              previousSurgery: String(form.get('previousSurgery')).trim(),
+              notes: String(form.get('notes')).trim(),
+            },
           },
-        });
+          () => setAnamnesisEpoch((value) => value + 1),
+        );
+    },
+    anamnesisEpoch,
+    reloadAnamnesis: () => {
+      void record.refetch().then(() => setAnamnesisEpoch((value) => value + 1));
     },
     toggleTreatment: (id: string) => {
       if (record.data)

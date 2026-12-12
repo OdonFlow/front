@@ -330,7 +330,7 @@ export function ManagementDialogs({ vm }: { vm: ManagementViewModel }) {
       <p className="management-footnote">
         Descontos e cortesias deduzidos. Estornos excluídos. Taxas provisionadas conforme
         recebimentos. Despesas rateadas pela receita do período e pelos vínculos. Documento
-        gerencial baseado em dados demonstrativos.
+        gerencial baseado nos lançamentos registrados.
       </p>
       <div className="management-signature">
         <strong>{vm.responsible.trim() || 'Responsável pela conferência'}</strong>

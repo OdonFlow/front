@@ -142,6 +142,9 @@ export function RecordsPage() {
             {vm.search.tab === 'anamnesis' && (
               <fieldset disabled={!vm.canEdit}>
                 <AnamnesisForm
+                  key={`${vm.record.patientId}:${vm.anamnesisEpoch}`}
+                  revision={vm.record.revision ?? 0}
+                  onReload={vm.reloadAnamnesis}
                   anamnesis={vm.record.anamnesis}
                   pending={vm.mutation.isPending}
                   onSave={vm.saveAnamnesis}

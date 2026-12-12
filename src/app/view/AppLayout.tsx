@@ -6,6 +6,7 @@ import { localDate } from '../../features/clinic/model/fixtures';
 import { normalizeDashboardSearch } from '../../features/management/model/periods';
 import { ClinicBrand } from '../../features/branding/view/ClinicBrand';
 import { SidebarThemeToggle } from '../../features/appearance/view/SidebarThemeToggle';
+import { mockApiEnabled } from '../../shared/lib/http/environment';
 
 export function AppLayout() {
   const vm = useAppViewModel();
@@ -224,12 +225,14 @@ export function AppLayout() {
           )}
         </nav>
         <div className="sidebar-bottom">
-          <div className="clinic-note">
-            <span className="status-dot" />
-            <span className="sidebar-note-label">Ambiente de demonstração</span>
-          </div>
+          {mockApiEnabled && (
+            <div className="clinic-note">
+              <span className="status-dot" />
+              <span className="sidebar-note-label">Ambiente de demonstração</span>
+            </div>
+          )}
           <div className="profile">
-            <Avatar name={vm.user?.name ?? 'Juliana Santos'} />
+            <Avatar name={vm.user?.name ?? 'Usuário'} />
             <div className="sidebar-profile-details">
               <strong>{vm.user?.name ?? 'Recepção'}</strong>
               <span>{vm.roleLabel}</span>

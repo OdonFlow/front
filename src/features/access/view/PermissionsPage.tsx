@@ -123,8 +123,7 @@ export function PermissionsPage() {
         <div className="p-5">
           <h2>Logs de acesso e administração</h2>
           <p className="secondary-text">
-            Data, hora, usuário, ação, IP e dispositivo. IP identificado como simulado no modo
-            demonstrativo.
+            Data, hora, usuário, ação, IP e dispositivo registrados pelo servidor.
           </p>
           <Feedback error={vm.logsError} />
         </div>

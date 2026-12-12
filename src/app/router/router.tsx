@@ -30,6 +30,7 @@ import {
   publicBrandingOptions,
 } from '../../features/branding/model/branding.queries';
 import { appearanceOptions } from '../../features/appearance/model/appearance.queries';
+import { mockApiEnabled } from '../../shared/lib/http/environment';
 
 const rootRoute = createRootRoute({
   component: RootLayout,
@@ -216,6 +217,9 @@ export const resetRoute = createRoute({
 export const mailboxRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/emails-demo',
+  beforeLoad: () => {
+    if (!mockApiEnabled) throw redirect({ to: '/login', search: { redirect: '', reason: '' } });
+  },
   component: lazyRouteComponent(
     () => import('../../features/access/view/AuthPages'),
     'MailboxPage',

@@ -12,7 +12,8 @@ export const http = axios.create({
   timeout: 15000,
   withCredentials: true,
 });
-if (import.meta.env.VITE_USE_MOCK_API !== 'false') {
+// Keep the build-time condition here so Vite removes the simulator import entirely.
+if (import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_API === 'true') {
   http.defaults.adapter = async (config) => (await import('./mockAdapter')).mockAdapter(config);
 }
 http.interceptors.response.use(

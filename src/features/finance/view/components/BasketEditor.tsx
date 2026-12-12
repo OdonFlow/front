@@ -201,6 +201,11 @@ export function BasketEditor({ vm }: { vm: BasketModel }) {
       </div>
       {vm.needsAuthorization && (
         <div className="discount-authorization">
+          {!vm.users.length && (
+            <p role="alert">
+              Descontos, ajustes e cortesias devem ser concluídos pelo administrador autenticado.
+            </p>
+          )}
           <Field label="Autorizado por">
             <select
               name="authorizedBy"
@@ -208,7 +213,7 @@ export function BasketEditor({ vm }: { vm: BasketModel }) {
               required
               onChange={(e) => vm.setDraft({ authorizedBy: e.target.value })}
             >
-              <option value="">Selecione o responsável</option>
+              <option value="">Administrador autenticado</option>
               {vm.users.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.name}

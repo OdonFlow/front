@@ -1,12 +1,17 @@
 import type { Anamnesis } from '../../../clinic/model/types';
 import { Field } from '../../../../shared/components/ui';
 import { Icon } from '../../../../shared/components/Icon';
+import { useState } from 'react';
 interface Props {
   anamnesis: Anamnesis;
+  revision: number;
+  onReload: () => void;
   pending: boolean;
   onSave: (form: FormData) => void;
 }
-export function AnamnesisForm({ anamnesis, pending, onSave }: Props) {
+export function AnamnesisForm({ anamnesis, revision, onReload, pending, onSave }: Props) {
+  // This revision belongs to the displayed draft, even after a background refetch.
+  const [baseRevision] = useState(revision);
   return (
     <section className="panel anamnesis-panel">
       <div className="section-heading">
@@ -20,7 +25,9 @@ export function AnamnesisForm({ anamnesis, pending, onSave }: Props) {
         className="form-content"
         onSubmit={(e) => {
           e.preventDefault();
-          onSave(new FormData(e.currentTarget));
+          const form = new FormData(e.currentTarget);
+          form.set('revision', String(baseRevision));
+          onSave(form);
         }}
       >
         <Field label="Queixa principal">
@@ -48,6 +55,9 @@ export function AnamnesisForm({ anamnesis, pending, onSave }: Props) {
           <textarea name="notes" defaultValue={anamnesis.notes} rows={3} maxLength={3000} />
         </Field>
         <div className="form-actions">
+          <button type="button" className="btn btn-secondary" disabled={pending} onClick={onReload}>
+            Recarregar anamnese
+          </button>
           <button className="btn btn-primary" disabled={pending}>
             {pending ? 'Salvando...' : 'Salvar anamnese'}
           </button>

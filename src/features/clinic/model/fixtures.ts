@@ -6,6 +6,7 @@ export function localDate(date = new Date()): string {
 
 export function createRecord(patientId: string): MedicalRecord {
   return {
+    revision: 0,
     patientId,
     teeth: {},
     anamnesis: { patientId, complaint: '', medications: '', previousSurgery: '', notes: '' },
